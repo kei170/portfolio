@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정지훈 · ChatJAVIS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080C18;
+    --bg2: #0D1426;
+    --indigo: #6366F1;
+    --indigo-light: #818CF8;
+    --gold: #F59E0B;
+    --white: #F8FAFC;
+    --muted: #64748B;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* 배경 그리드 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 16px 24px;
+    background: rgba(8,12,24,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo { font-weight: 700; font-size: 1rem; color: var(--white); letter-spacing: -0.02em; }
+  .nav-logo span { color: var(--indigo); }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 100px 0 60px;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(99,102,241,0.12);
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 0.8rem; color: var(--indigo-light);
+    margin-bottom: 28px;
+  }
+  .hero-eyebrow::before { content: '●'; color: var(--indigo); font-size: 0.6rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+  .hero h1 .accent { color: var(--indigo-light); }
+  .hero h1 .gold { color: var(--gold); }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--indigo);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--indigo-light); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--indigo); color: var(--indigo-light); }
+
+  /* METRICS */
+  .metrics {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .metric-card {
+    text-align: center;
+    padding: 24px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: border-color 0.2s;
+  }
+  .metric-card:hover { border-color: rgba(99,102,241,0.4); }
+  .metric-num {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .metric-label { font-size: 0.78rem; color: var(--muted); }
+
+  /* SECTIONS */
+  section { padding: 80px 0; }
+  .section-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--indigo);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 40px;
+  }
+
+  /* PROJECTS */
+  .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .project-card:hover {
+    border-color: rgba(99,102,241,0.35);
+    transform: translateY(-2px);
+    background: rgba(99,102,241,0.06);
+  }
+  .project-card.featured {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .project-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .project-icon { font-size: 1.8rem; }
+  .project-name { font-weight: 700; font-size: 1rem; }
+  .project-platform {
+    font-size: 0.7rem;
+    color: var(--indigo-light);
+    background: rgba(99,102,241,0.12);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-left: auto;
+    transition: background 0.2s, color 0.2s;
+  }
+  a.project-platform:hover {
+    background: rgba(99,102,241,0.3);
+    color: #fff;
+  }
+  .project-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .project-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+  .stat-pill {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 0.75rem;
+    color: var(--gold);
+    background: rgba(245,158,11,0.1);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-weight: 600;
+  }
+  .project-tech { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .tech-tag {
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+  }
+
+  /* TECH STACK */
+  .stack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stack-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .stack-icon { font-size: 1.4rem; }
+  .stack-name { font-size: 0.85rem; font-weight: 600; }
+  .stack-desc { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+  /* CONTACT */
+  .contact-box {
+    background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05));
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 20px;
+    padding: 48px;
+    text-align: center;
+  }
+  .contact-box h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 12px; }
+  .contact-box p { color: var(--muted); margin-bottom: 28px; }
+  .contact-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    padding: 24px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 640px) {
+    .metrics-grid { grid-template-columns: repeat(3, 1fr); }
+    .projects-grid { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+    .stack-grid { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Chat<span>JAVIS</span></div>
+  <div class="nav-links">
+    <a href="#projects">프로젝트</a>
+    <a href="#stack">기술 스택</a>
+    <a href="#contact">연락하기</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">AI 기반 서비스 개발자 · 정지훈</div>
+    <h1>
+      <span class="accent">기획부터 운영까지</span><br>
+      혼자 <span class="gold">실행</span>하는<br>
+      풀스택 개발자
+    </h1>
+    <p class="hero-desc">
+      Claude Code 등 AI 도구를 개발 워크플로우 전반에 활용해
+      아이디어를 빠르게 실서비스로 만듭니다.
+      토스·텔레그램·웹 3개 플랫폼에서 실제 유저와 수익을 검증했습니다.
+    </p>
+    <div class="hero-cta">
+      <a href="https://www.linkedin.com/in/jihoon-jung-21b8713a2/" target="_blank" class="btn-primary">LinkedIn 보기</a>
+      <a href="#projects" class="btn-ghost">프로젝트 보기</a>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<div class="metrics">
+  <div class="container">
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-num" data-target="120">0</div>
+        <div class="metric-label">일 평균 신규 유저</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" data-target="1400">0</div>
+        <div class="metric-label">돈버는 AI 주식 TV 앱 누적 유저</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" data-suffix="%">5.8</div>
+        <div class="metric-label">유튜브 콜라보 전환율</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="section-eyebrow">Featured Projects</div>
+    <div class="section-title">대표 서비스</div>
+    <div class="projects-grid">
+
+      <!-- 주식 TV - Featured -->
+      <div class="project-card featured">
+        <div>
+          <div class="project-header">
+            <div class="project-icon">📈</div>
+            <div>
+              <div class="project-name">돈버는 AI 주식 TV</div>
+            </div>
+            <a href="https://minion.toss.im/HlSOHTFq" target="_blank" class="project-platform" style="text-decoration:none; cursor:pointer;">토스 미니앱 →</a>
+          </div>
+          <p class="project-desc">
+            OpenAI GPT + YouTube API로 오늘의 주식 핫이슈 영상을 AI가 자동 큐레이션.
+            삼프로TV·슈카월드 등 공신력 채널만 선별해 요약 제공.
+            광고 리워드·영상 미션·공유 리워드 포인트 시스템 탑재.
+          </p>
+          <div class="project-stats">
+            <div class="stat-pill">📊 일 평균 신규 120명</div>
+            <div class="stat-pill">🔥 DAU/MAU 31%</div>
+            <div class="stat-pill">💰 광고 수익화</div>
+          </div>
+        </div>
+        <div>
+          <div class="project-tech">
+            <span class="tech-tag">React</span>
+            <span class="tech-tag">TypeScript</span>
+            <span class="tech-tag">Node.js</span>
+            <span class="tech-tag">OpenAI API</span>
+            <span class="tech-tag">YouTube API</span>
+            <span class="tech-tag">SQLite</span>
+            <span class="tech-tag">Toss SDK</span>
+            <span class="tech-tag">Render</span>
+          </div>
+          <div style="margin-top:20px; padding:16px; background:rgba(99,102,241,0.08); border-radius:12px; border:1px solid rgba(99,102,241,0.2);">
+            <div style="font-size:0.78rem; color:#818CF8; font-weight:600; margin-bottom:8px;">구현 핵심</div>
+            <div style="font-size:0.8rem; color:#94A3B8; line-height:1.7;">
+              • Toss 인터스티셜/리워드 광고 SDK 통합<br>
+              • contactsViral SDK 공유 리워드 30P<br>
+              • 출석 체크 + 7일 연속 복권 시스템<br>
+              • KST 자정 기준 일일 미션 초기화
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 사주 -->
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🔮</div>
+          <div><div class="project-name">AI 사주풀이</div></div>
+          <a href="https://minion.toss.im/rJvhXIKB" target="_blank" class="project-platform" style="text-decoration:none; cursor:pointer;">토스 미니앱 →</a>
+        </div>
+        <p class="project-desc">
+          Claude AI 기반 사주팔자 분석. 오늘 운세·연애운·금전운 등 7개 카테고리.
+          토스 OAuth 로그인·포인트 프로모션 API·공유 리워드 연동.
+        </p>
+        <div class="project-stats">
+          <div class="stat-pill">👥 누적 500명+</div>
+          <div class="stat-pill">💳 OAuth 로그인</div>
+        </div>
+        <div class="project-tech">
+          <span class="tech-tag">React</span>
+          <span class="tech-tag">Claude API</span>
+          <span class="tech-tag">Toss OAuth</span>
+          <span class="tech-tag">Node.js</span>
+        </div>
+      </div>
+
+      <!-- 고양이 -->
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🐱</div>
+          <div><div class="project-name">냥냥 키우기</div></div>
+          <a href="https://t.me/cat_booster_bot/cat_bst_1781781517" target="_blank" class="project-platform" style="text-decoration:none; cursor:pointer;">텔레그램 →</a>
+        </div>
+        <p class="project-desc">
+          방치형 클리커 고양이 육성 게임. 업그레이드·가구 꾸미기·친구 고양이 시스템.
+          Telegram Stars 인앱 결제 구현 및 실결제 테스트 완료.
+        </p>
+        <div class="project-stats">
+          <div class="stat-pill">⭐ Stars 결제 연동</div>
+          <div class="stat-pill">🎮 방치형 게임</div>
+        </div>
+        <div class="project-tech">
+          <span class="tech-tag">React</span>
+          <span class="tech-tag">Telegram Bot API</span>
+          <span class="tech-tag">Stars 결제</span>
+          <span class="tech-tag">SQLite</span>
+        </div>
+      </div>
+
+      <!-- AI 오늘의 코디 -->
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">👗</div>
+          <div><div class="project-name">AI 오늘의 코디</div></div>
+          <a href="https://minion.toss.im/1bQGMMca" target="_blank" class="project-platform" style="text-decoration:none; cursor:pointer;">토스 미니앱 →</a>
+        </div>
+        <p class="project-desc">
+          Claude AI 기반 패션 스타일 추천 앱.
+          날씨·TPO·체형을 반영한 개인화 코디 제안.
+          토스 미니앱으로 별도 설치 없이 바로 이용 가능.
+        </p>
+        <div class="project-stats">
+          <div class="stat-pill">👔 AI 개인화 추천</div>
+          <div class="stat-pill">🌤️ 날씨·TPO 반영</div>
+        </div>
+        <div class="project-tech">
+          <span class="tech-tag">React</span>
+          <span class="tech-tag">Claude API</span>
+          <span class="tech-tag">Toss SDK</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack" style="padding-top:0;">
+  <div class="container">
+    <div class="section-eyebrow">Tech Stack</div>
+    <div class="section-title">기술 스택</div>
+    <div class="stack-grid">
+      <div class="stack-item">
+        <div class="stack-icon">⚛️</div>
+        <div>
+          <div class="stack-name">Frontend</div>
+          <div class="stack-desc">React · TypeScript · Vite · Tailwind</div>
+        </div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🟢</div>
+        <div>
+          <div class="stack-name">Backend</div>
+          <div class="stack-desc">Node.js · Express · SQLite · REST API</div>
+        </div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🤖</div>
+        <div>
+          <div class="stack-name">AI 도구</div>
+          <div class="stack-desc">Claude Code · Cursor · GPT-4o</div>
+        </div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">📱</div>
+        <div>
+          <div class="stack-name">Toss SDK</div>
+          <div class="stack-desc">광고·OAuth·프로모션·contactsViral</div>
+        </div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">✈️</div>
+        <div>
+          <div class="stack-name">Telegram</div>
+          <div class="stack-desc">Bot API · Mini App · Stars 결제</div>
+        </div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🚀</div>
+        <div>
+          <div class="stack-name">DevOps</div>
+          <div class="stack-desc">Vercel · Render · GitHub Actions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-box">
+      <h2>함께 만들어요</h2>
+      <p>AI 기반 서비스 개발, 토스·텔레그램 미니앱, 풀스택 프로젝트에 대해 이야기 나눠요.</p>
+      <div class="contact-links">
+        <a href="https://www.linkedin.com/in/jihoon-jung-21b8713a2/" target="_blank" class="btn-primary">LinkedIn</a>
+        <a href="mailto:chatjavis@gmail.com" class="btn-ghost">이메일 보내기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 정지훈 · ChatJAVIS · AI 기반 서비스 스튜디오</p>
+</footer>
+
+<script>
+// 카운터 애니메이션
+function animateCounter(el) {
+  const target = parseFloat(el.dataset.target || el.textContent);
+  const suffix = el.dataset.suffix || '+';
+  const duration = 1500;
+  const start = performance.now();
+  const isDecimal = target % 1 !== 0;
+
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = isDecimal ? (target * eased).toFixed(1) : Math.floor(target * eased);
+    el.textContent = current + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !entry.target.dataset.animated) {
+      entry.target.dataset.animated = '1';
+      animateCounter(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.metric-num[data-target]').forEach(el => observer.observe(el));
+
+// 5.8% 수동 처리
+document.querySelectorAll('.metric-num[data-suffix]').forEach(el => {
+  el.textContent = el.textContent;
+});
+</script>
+</body>
+</html>
